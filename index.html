@@ -245,7 +245,7 @@
         <div class="max-w-2xl mx-auto mb-4 bg-zinc-900/60 p-3 rounded-lg border border-zinc-800 text-left font-sans-sc">
           <div class="flex items-center justify-between mb-2 gap-2">
             <span class="text-xs font-bold text-amber-300 flex items-center">
-              <span>⏳ 时代纪元定位（公元前1600年 ~ 公元2150年，可自选或随机）：</span>
+              <span>⏳ 时代纪元定位（公元前2070年 ~ 公元2150年，可自选或随机）：</span>
             </span>
             <button onclick="pickRandomEpochMode()" class="shrink-0 text-[11px] px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700">
               🎲 随机投掷时代
@@ -1426,7 +1426,7 @@
             parent.alive = false;
             parent.deathYear = currentYear;
             p.happiness = Math.max(10, p.happiness - 12);
-            const msg = `${currentYear}年 (${stageAge}岁)：${parent.role}【${parent.name}】于${parentAge}岁长逝，你抚棺尽孝，痛彻心扉。`;
+            const msg = `${formatYearShort(currentYear)} (${stageAge}岁)：${parent.role}【${parent.name}】于${parentAge}岁长逝，你抚棺尽孝，痛彻心扉。`;
             p.familyLogs.push(msg);
             logs.push(`丧亲之痛：${parent.role}离世 (-12☼)`);
             p.tags.push(k === 'father' ? "承重失怙" : "萱堂日落");
@@ -1453,7 +1453,7 @@
             deathYear: null
           };
           p.happiness = Math.min(100, p.happiness + 12);
-          const msg = `${currentYear}年 (${stageAge}岁)：与${fam.spouse.name}缔结良缘，结为夫妻，风雨共担。`;
+          const msg = `${formatYearShort(currentYear)} (${stageAge}岁)：与${fam.spouse.name}缔结良缘，结为夫妻，风雨共担。`;
           p.familyLogs.push(msg);
           logs.push(`结缡成家：与${fam.spouse.name}喜结良缘 (+12☼)`);
           p.tags.push("结发齐心");
@@ -1467,7 +1467,7 @@
           fam.spouse.alive = false;
           fam.spouse.deathYear = currentYear;
           p.happiness = Math.max(10, p.happiness - 16);
-          const msg = `${currentYear}年 (${stageAge}岁)：结发${fam.spouse.role}【${fam.spouse.name}】相伴${stageAge - fam.spouse.marriedAge}载后撒手人寰，独对残灯。`;
+          const msg = `${formatYearShort(currentYear)} (${stageAge}岁)：结发${fam.spouse.role}【${fam.spouse.name}】相伴${stageAge - fam.spouse.marriedAge}载后撒手人寰，独对残灯。`;
           p.familyLogs.push(msg);
           logs.push(`悼念琴瑟：${fam.spouse.role}离世 (-16☼)`);
           p.tags.push("悼亡孤影");
@@ -1492,7 +1492,7 @@
           p.happiness = Math.min(100, p.happiness + 8);
           const cost = isFutureEpoch(p.epochMode) ? 1.0 : (p.epochMode === "ancient" ? 0.3 : 0.8);
           p.wealth = Math.max(-10, +(p.wealth - cost).toFixed(1));
-          const msg = `${currentYear}年 (${stageAge}岁)：家中添丁，诞下${roleName}【${childName}】，庭前增添欢声笑语。`;
+          const msg = `${formatYearShort(currentYear)} (${stageAge}岁)：家中添丁，诞下${roleName}【${childName}】，庭前增添欢声笑语。`;
           p.familyLogs.push(msg);
           logs.push(`喜得骨肉：${roleName}${childName}降生 (+8☼)`);
           if (fam.children.length === 1) p.tags.push("承欢膝下");
@@ -1503,7 +1503,7 @@
       if (stageAge >= 56 && fam.children.length > 0 && fam.grandchildrenCount === 0) {
         fam.grandchildrenCount = Math.floor(Math.random() * 3) + fam.children.length;
         p.happiness = Math.min(100, p.happiness + 6);
-        const msg = `${currentYear}年 (${stageAge}岁)：儿女自立门户，孙辈绕膝嬉闹，家中香火蔚然成荫。`;
+        const msg = `${formatYearShort(currentYear)} (${stageAge}岁)：儿女自立门户，孙辈绕膝嬉闹，家中香火蔚然成荫。`;
         p.familyLogs.push(msg);
         logs.push(`含饴弄孙：孙辈满堂 (+6☼)`);
         p.tags.push("儿孙绕膝");
@@ -3953,7 +3953,7 @@
 
       const pBadge = document.getElementById('display-player-badge');
       if (pBadge) {
-        pBadge.innerHTML = `<span id="bar-avatar-crest" class="w-4 h-4 inline-flex items-center justify-center shrink-0">${generateAvatarCrestSVG(player.epochMode, player.gender, player.careerTrack, player.socialRank, 18)}</span><span id="bar-player-name">${player.name} (${player.gender === 'female' ? '女 ♀' : '男 ♂'})</span>`;
+        pBadge.innerHTML = `<span class="w-4 h-4 inline-flex items-center justify-center shrink-0">${generateAvatarCrestSVG(player.epochMode, player.gender, player.careerTrack, player.socialRank, 18)}</span><span>${player.name} (${player.gender === 'female' ? '女 ♀' : '男 ♂'})</span>`;
         pBadge.classList.remove('hidden');
       }
 
@@ -3995,7 +3995,7 @@
       renderCareerCompass();
 
       const currentYear = player.birthYear + player.age;
-      document.getElementById('display-era-badge').innerText = `${currentYear}年 · ${player.age}岁`;
+      document.getElementById('display-era-badge').innerText = `${formatYearShort(currentYear)} · ${player.age}岁`;
 
       // 浮动数值反馈
       const notifyBox = document.getElementById('stat-change-notify');
@@ -4040,7 +4040,7 @@
       const famLogs = advanceFamily(player, age, year);
 
       // 更新时代横幅 (任意具体年份动态匹配)
-      document.getElementById('era-year').innerText = year;
+      document.getElementById('era-year').innerText = formatYearShort(year);
       const eraInfo = resolveEraDetails(year, player.epochMode);
       document.getElementById('era-tag').innerText = eraInfo.name;
       document.getElementById('era-background-desc').innerText = eraInfo.desc;
@@ -4445,7 +4445,7 @@
         item.innerHTML = `
           <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full ${dotColor} ring-4 ring-[#14161f]"></div>
           <div class="flex items-center justify-between text-[11px] text-amber-300/90 font-mono mb-0.5">
-            <span>${h.year}年 · ${h.age}岁 · ${h.title}${isKeyTag}</span>
+            <span>${formatYearShort(h.year)} · ${h.age}岁 · ${h.title}${isKeyTag}</span>
             <span class="${h.isSuccess ? 'text-emerald-400' : 'text-rose-400'} font-bold">${h.isSuccess ? '★ 顺遂' : '✕ 挫折'}</span>
           </div>
           <div class="text-zinc-200 font-medium">${h.choiceText} ${fateTag}</div>
@@ -4706,12 +4706,12 @@
         const sAge = (fam.spouse.deathYear || endYear) - fam.spouse.birthYear;
         const yearsTog = (fam.spouse.deathYear || endYear) - fam.spouse.marriedYear;
         sStr = fam.spouse.deathYear ? `享年 ${sAge} 岁` : '相守余生';
-        spouseText = `结发${fam.spouse.role}【${fam.spouse.name}】（${fam.spouse.marriedYear}年成家，相伴 ${yearsTog} 载，${sStr}）`;
+        spouseText = `结发${fam.spouse.role}【${fam.spouse.name}】（${formatYearShort(fam.spouse.marriedYear)} 成家，相伴 ${yearsTog} 载，${sStr}）`;
       }
 
       let childrenText = "膝下未育亲生骨肉，清虚自守。";
       if (fam.children && fam.children.length > 0) {
-        childrenText = fam.children.map(c => `${c.role}【${c.name}】(${c.birthYear}年生)`).join('、');
+        childrenText = fam.children.map(c => `${c.role}【${c.name}】(${formatYearShort(c.birthYear)} 生)`).join('、');
         if (fam.grandchildrenCount > 0) {
           childrenText += `；晚年孙辈成群（约 ${fam.grandchildrenCount} 人），香火绵延。`;
         }
@@ -4769,7 +4769,7 @@
                 <div class="px-2 py-1 rounded bg-zinc-900/90 border border-emerald-600/40 text-center">
                   <span class="text-[9px] text-emerald-400 block">${c.role}</span>
                   <span class="font-bold text-zinc-200 text-xs">${c.name}</span>
-                  <span class="text-[8px] text-zinc-500 block font-mono">${c.birthYear}年</span>
+                  <span class="text-[8px] text-zinc-500 block font-mono">${formatYearShort(c.birthYear)}</span>
                 </div>
               `).join('')}
             </div>
@@ -5051,7 +5051,7 @@
         let recordsHTML = records.map(r => `
           <div class="text-xs leading-relaxed space-y-1 bg-zinc-950/40 p-2.5 rounded-lg border border-zinc-800/60">
             <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400">
-              <span class="text-amber-300 font-bold">${r.year} 年 (${r.age} 岁) · ${r.title} ${r.isKey ? '<span class="text-amber-400 font-bold">[分水岭]</span>' : ''}</span>
+              <span class="text-amber-300 font-bold">${formatYearShort(r.year)} (${r.age} 岁) · ${r.title} ${r.isKey ? '<span class="text-amber-400 font-bold">[分水岭]</span>' : ''}</span>
               <span class="${r.isSuccess ? 'text-emerald-400' : 'text-rose-400'}">${r.isSuccess ? '★ 顺遂' : '✕ 坎坷'}</span>
             </div>
             <div class="text-zinc-300 font-medium pl-1 border-l-2 border-amber-500/50">
@@ -5067,7 +5067,7 @@
           <div class="flex items-center justify-between mb-2 border-b border-zinc-800 pb-2">
             <div class="flex items-center space-x-2">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span class="text-xs md:text-sm font-bold text-amber-200 font-serif">${st.label} (${startRec.year} - ${endRec.year})</span>
+              <span class="text-xs md:text-sm font-bold text-amber-200 font-serif">${st.label} (${formatYearShort(startRec.year)} - ${formatYearShort(endRec.year)})</span>
             </div>
             <span class="text-[11px] text-zinc-400 font-mono">${eraInfo.name}</span>
           </div>
@@ -5107,12 +5107,12 @@ function renderKeyTurningPoints() {
 
         let altBranchHTML = '';
         if (kc.otherChoiceText) {
-          altBranchHTML = `<div class="text-[11px] text-zinc-500 pt-1.5 mt-1 border-t border-zinc-800/60 italic font-serif">未竞之路：“${kc.otherChoiceText}” · 终是一别两宽，未曾相逢。</div>`;
+          altBranchHTML = `<div class="text-[11px] text-zinc-500 pt-1.5 mt-1 border-t border-zinc-800/60 italic font-serif">未竟之路：“${kc.otherChoiceText}” · 终是一别两宽，未曾相逢。</div>`;
         }
 
         item.innerHTML = `
           <div class="flex items-center justify-between text-amber-300 font-bold mb-1 font-mono">
-            <span>${kc.year}年 (${kc.age}岁) · ${kc.title}</span>
+            <span>${formatYearShort(kc.year)} (${kc.age}岁) · ${kc.title}</span>
             ${resultBadge}
           </div>
           <div class="text-zinc-200 mb-1">抉择：${kc.choiceText}</div>
@@ -5416,7 +5416,7 @@ function renderKeyTurningPoints() {
       ctx.font = '13px "Noto Serif SC", serif';
       ctx.fillStyle = textColor;
       ctx.fillText(`慈父【${fam.father.name}】 · 严母【${fam.mother.name}】`, 100, famBoxY + 54);
-      const spText = fam.spouse ? `结发${fam.spouse.role}【${fam.spouse.name}】(${fam.spouse.marriedYear}年结缡，相守一生)` : '一生未入凡尘婚姻，清修自守';
+      const spText = fam.spouse ? `结发${fam.spouse.role}【${fam.spouse.name}】(${formatYearShort(fam.spouse.marriedYear)}结缡，相守一生)` : '一生未入凡尘婚姻，清修自守';
       ctx.fillText(spText, 100, famBoxY + 76);
       const chText = fam.children && fam.children.length > 0 ? `育有${fam.children.length}位子嗣（${fam.children.map(c=>c.name).join('、')}）${fam.grandchildrenCount > 0 ? '，孙辈满堂' : ''}` : '膝下清素，无子嗣挂累';
       ctx.fillText(chText, 100, famBoxY + 96);
@@ -5754,7 +5754,7 @@ function renderKeyTurningPoints() {
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-amber-200/90 font-mono">${cfg.eraIcon} ${cfg.name}</span>
-                  <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">${r.birthYear} - ${r.endYear} (${r.age}岁)</span>
+                  <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">${formatYearShort(r.birthYear)} - ${formatYearShort(r.endYear)} (${r.age}岁)</span>
                   <span class="px-1.5 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-800/60">${r.archetype}</span>
                   <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${r.careerTrack} · ${r.socialRank}</span>
                 </div>
@@ -6155,7 +6155,7 @@ function renderKeyTurningPoints() {
         slides.push({
           badge: "第二幕 · 志学之年",
           title: `少年抉择 · ${youthItem.title}`,
-          narrative: `${youthItem.year}年，时年 ${youthItem.age} 岁的你行至人生的关口。\n面对未知，你毅然决然做出了决断：“${youthItem.choiceText}”。\n岁月的风浪拍打而过，给出了回响：${youthItem.feedback} 这一步落子，悄然铸就了后半生的航向。`,
+          narrative: `${formatYearShort(youthItem.year)}，时年 ${youthItem.age} 岁的你行至人生的关口。\n面对未知，你毅然决然做出了决断：“${youthItem.choiceText}”。\n岁月的风浪拍打而过，给出了回响：${youthItem.feedback} 这一步落子，悄然铸就了后半生的航向。`,
           note: `结果：${youthItem.isSuccess ? '★ 顺遂如愿' : '✕ 坎坷磨砺'} · 胜率基准 ${youthItem.successChance}%`,
           tone: 329.63
         });
@@ -6166,7 +6166,7 @@ function renderKeyTurningPoints() {
         slides.push({
           badge: "第三幕 · 琴瑟同舟",
           title: `缔结良缘 · ${fam.spouse.name}`,
-          narrative: `${fam.spouse.marriedYear}年，你与结发${fam.spouse.role}【${fam.spouse.name}】结为夫妻。\n两人在风雨如晦的世道中并肩携手，同甘共苦。${fam.children && fam.children.length > 0 ? `此后更添得 ${fam.children.length} 位骨肉子嗣，在漫长岁月里撑起了一座温润的遮风避雨之港。` : '彼此相依为命，清虚自守，风雪共担。'}`,
+          narrative: `${formatYearShort(fam.spouse.marriedYear)}，你与结发${fam.spouse.role}【${fam.spouse.name}】结为夫妻。\n两人在风雨如晦的世道中并肩携手，同甘共苦。${fam.children && fam.children.length > 0 ? `此后更添得 ${fam.children.length} 位骨肉子嗣，在漫长岁月里撑起了一座温润的遮风避雨之港。` : '彼此相依为命，清虚自守，风雪共担。'}`,
           note: `相濡以沫 ${fam.spouse.deathYear ? (fam.spouse.deathYear - fam.spouse.marriedYear) : (endYear - fam.spouse.marriedYear)} 载 · 结发齐心`,
           tone: 392.00
         });
@@ -6187,7 +6187,7 @@ function renderKeyTurningPoints() {
         slides.push({
           badge: "第四幕 · 惊涛骇浪",
           title: `命运浪尖 · ${dramaItem.title}`,
-          narrative: `${dramaItem.year}年，${dramaItem.age} 岁的你直面时代最剧烈的考验。\n在生与死、成与败的悬崖边缘，你选择：“${dramaItem.choiceText}”。\n掷骰定格——${dramaItem.feedback}\n这一役，彻底奠定了你在时代巨浪中的终身坐标。`,
+          narrative: `${formatYearShort(dramaItem.year)}，${dramaItem.age} 岁的你直面时代最剧烈的考验。\n在生与死、成与败的悬崖边缘，你选择：“${dramaItem.choiceText}”。\n掷骰定格——${dramaItem.feedback}\n这一役，彻底奠定了你在时代巨浪中的终身坐标。`,
           note: `掷骰出目 ${dramaItem.roll} / 胜率 ${dramaItem.successChance}% · ${dramaItem.isSuccess ? '★ 顺遂翻盘' : '✕ 沉浮抱憾'}`,
           tone: 440.00
         });

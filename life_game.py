@@ -95,7 +95,7 @@ class Player:
         g_symbol = "女 ♀" if self.gender == "female" else "男 ♂"
 
         print(f"{Color.GOLD}{'='*68}{Color.RESET}")
-        print(f" {Color.BOLD}{self.name}{Color.RESET} ({g_symbol}) · {curr_year} 年 ({self.age} 岁) | 尊号: {Color.PURPLE}【{self.epithet}】{Color.RESET} | 至亲: {Color.GREEN}{format_family_status(self)}{Color.RESET} | 进度 [{stage_idx}/{total_stages}]")
+        print(f" {Color.BOLD}{self.name}{Color.RESET} ({g_symbol}) · {format_year_short(curr_year)} ({self.age} 岁) | 尊号: {Color.PURPLE}【{self.epithet}】{Color.RESET} | 至亲: {Color.GREEN}{format_family_status(self)}{Color.RESET} | 进度 [{stage_idx}/{total_stages}]")
         print(f" 时代背景: {Color.YELLOW}{era_title}{Color.RESET} · {Color.GRAY}{era_desc}{Color.RESET}")
         print(f" 历史备考: {Color.YELLOW}{resolve_landmark(curr_year)}{Color.RESET}")
         print(f" 心性境界: {Color.CYAN}【{self.mindset}】{Color.RESET} | 轨迹坐标: {Color.CYAN}{self.career_track} · {self.social_rank}{Color.RESET}" + (f" | 支线: {Color.YELLOW}{self.active_saga['title']} [{self.active_saga['stage']}/{self.active_saga['max_stage']}]{Color.RESET}" if self.active_saga else ""))
@@ -446,7 +446,7 @@ def play_terminal_flashback(player, archetype, epitaph):
     y_act = next((h for h in youth if h.get("is_key")), youth[0] if youth else None)
     if y_act:
         print(f"\n{Color.YELLOW}【第二幕 · 志学之年】{Color.RESET}")
-        slow_print(f" {y_act['year']}年（{y_act['age']}岁），你在【{y_act['title']}】关口做出决断：“{y_act['choice_text']}”。\n"
+        slow_print(f" {format_year_short(y_act['year'])}（{y_act['age']}岁），你在【{y_act['title']}】关口做出决断：“{y_act['choice_text']}”。\n"
                    f" 回响：{y_act['feedback']} 这一步落子，定下了日后的航向。\n", 0.015)
         time.sleep(0.3)
 
@@ -454,7 +454,7 @@ def play_terminal_flashback(player, archetype, epitaph):
     print(f"\n{Color.YELLOW}【第三幕 · 琴瑟同舟】{Color.RESET}")
     if fam.get("spouse"):
         s = fam["spouse"]
-        slow_print(f" {s['married_year']}年，你与结发{s['role']}【{s['name']}】缔结良缘，风雨同舟数十载。\n"
+        slow_print(f" {format_year_short(s['married_year'])}，你与结发{s['role']}【{s['name']}】缔结良缘，风雨同舟数十载。\n"
                    f" 家门温润，相濡以沫，在这浩瀚人世间撑起了一处遮风避雨的暖阁。\n", 0.015)
     else:
         slow_print(" 行至壮年，你未入凡尘围城，选择以一身傲骨寄情于天地山海，探索属于自己的大道。\n", 0.015)
@@ -465,7 +465,7 @@ def play_terminal_flashback(player, archetype, epitaph):
     if mature:
         m_act = min(mature, key=lambda h: abs(h.get("roll", 50) - h.get("chance", 50)))
         print(f"\n{Color.YELLOW}【第四幕 · 惊涛骇浪】{Color.RESET}")
-        slow_print(f" {m_act['year']}年（{m_act['age']}岁），直面【{m_act['title']}】的考验：“{m_act['choice_text']}”。\n"
+        slow_print(f" {format_year_short(m_act['year'])}（{m_act['age']}岁），直面【{m_act['title']}】的考验：“{m_act['choice_text']}”。\n"
                    f" 掷骰定格——{m_act['feedback']}\n", 0.015)
         time.sleep(0.3)
 
@@ -777,7 +777,7 @@ def view_hall_of_fame():
             for idx, r in enumerate(records, 1):
                 cfg = get_epoch_config(r["epoch_mode"])
                 g_str = "女 ♀" if r.get("gender") == "female" else "男 ♂"
-                print(f"  {Color.YELLOW}{idx}. {r['name']}{Color.RESET} ({g_str}) | {cfg['icon']} {cfg['name']} ({r['birth_year']} - {r['end_year']} · {r['age']}岁)")
+                print(f"  {Color.YELLOW}{idx}. {r['name']}{Color.RESET} ({g_str}) | {cfg['icon']} {cfg['name']} ({format_year_short(r['birth_year'])} - {format_year_short(r['end_year'])} · {r['age']}岁)")
                 print(f"     尊号: {Color.PURPLE}【{r.get('epithet', '寻常布衣')}】{Color.RESET} | 心性: {Color.CYAN}【{r.get('mindset', '兼济天下')}】{Color.RESET}")
                 print(f"     称号: {Color.BOLD}《{r['archetype']}》{Color.RESET} | 位阶: {r['career_track']} · {r['social_rank']}")
                 print(f"     铭文: {Color.GRAY}“{r['epitaph']}”{Color.RESET}")
@@ -817,7 +817,7 @@ def main():
         print(f"{Color.BOLD}{Color.GOLD}    浮 生 录  ·  入 世 纪 元 选 择{Color.RESET}")
         print(f"{Color.GOLD}{'='*68}{Color.RESET}")
         print(f"{Color.CYAN}【 请选择入世时代纪元 】{Color.RESET}")
-        print(f"  {Color.GRAY}文明长河自公元前1600年奔涌至公元2150年，皆可投胎；一生将随年代推移自动切换时代背景。{Color.RESET}")
+        print(f"  {Color.GRAY}文明长河自公元前2070年奔涌至公元2150年，皆可投胎；一生将随年代推移自动切换时代背景。{Color.RESET}")
         for idx_e, e in enumerate(EPOCHS, 1):
             print(f"  {idx_e}. {e['icon']} {e['name']} ({e['sub_title']}) · {e['badge']}")
         print(f"  {len(EPOCHS) + 1}. 完全随机天命 (由命运的骰子决定你降生于哪一个大时代)")
@@ -1002,7 +1002,7 @@ def run_game_loop(player, start_stage, total_stages, timeline):
                 player.has_met_luminary = True
                 trigger_terminal_luminary(player, matched, curr_year)
 
-        print(f"{Color.BOLD}{Color.YELLOW}【{curr_year}年 · {stage['title']}】{Color.RESET}")
+        print(f"{Color.BOLD}{Color.YELLOW}【{format_year_short(curr_year)} · {stage['title']}】{Color.RESET}")
         print(f"{Color.WHITE}{stage['narrative']}{Color.RESET}\n")
 
         active_choices = get_dynamic_choices_for_event(stage, player, curr_year)
@@ -1262,11 +1262,11 @@ def render_terminal_ending(player):
         s_age = (fam["spouse"]["death_year"] or end_year) - fam["spouse"]["birth_year"]
         s_dur = (fam["spouse"]["death_year"] or end_year) - fam["spouse"]["married_year"]
         s_str = f"享年 {s_age} 岁仙逝" if fam["spouse"]["death_year"] else "相伴余生"
-        print(f"  结发伴侣: 结发{fam['spouse']['role']}【{fam['spouse']['name']}】({fam['spouse']['married_year']}年结缡，相守 {s_dur} 载，{s_str})")
+        print(f"  结发伴侣: 结发{fam['spouse']['role']}【{fam['spouse']['name']}】({format_year_short(fam['spouse']['married_year'])} 结缡，相守 {s_dur} 载，{s_str})")
     else:
         print(f"  结发伴侣: 一生未入凡尘婚姻，清修立世，独行天地。")
     if fam["children"]:
-        c_str = "、".join([f"{c['role']}【{c['name']}】({c['birth_year']}年生)" for c in fam["children"]])
+        c_str = "、".join([f"{c['role']}【{c['name']}】({format_year_short(c['birth_year'])} 生)" for c in fam["children"]])
         if fam["grandchildren_count"]:
             c_str += f"；晚年孙辈成群（约 {fam['grandchildren_count']} 人），香火绵延。"
         print(f"  血脉子嗣: {c_str}")
@@ -1310,7 +1310,7 @@ def render_terminal_ending(player):
     print(f"\n{Color.CYAN}【 生平纪传 · 时代回响长卷 】{Color.RESET}")
     print(f"  {player.name}降生于【{player.origin['title']}】（{format_year_month(player.birth_year, _bmonth)}）。{player.origin.get('flavor', '')}骨子里带着【{player.trait['name']}】的特质。")
     for h in player.history:
-        print(f"  · [{h['year']}年 · {h['age']}岁] 在【{h['title']}】的关口，选择“{h['choice_text']}”。{h['feedback']}")
+        print(f"  · [{format_year_short(h['year'])} · {h['age']}岁] 在【{h['title']}】的关口，选择“{h['choice_text']}”。{h['feedback']}")
     if player.random_events:
         print(f"  · 途中偶发掷骰：{', '.join([f'{re[1]}岁遭遇【{re[2]}】' for re in player.random_events])}。")
     print(f"  盖棺定论：累积财富净值 {player.wealth:.1f} {wealth_unit(player.epoch_mode)}，心智 {int(player.intellect)}，心安 {int(player.happiness)}，气运 {int(player.luck)}。山川日月知你曾深情走过。")
@@ -1319,11 +1319,11 @@ def render_terminal_ending(player):
     for idx, kc in enumerate(player.key_choices, 1):
         chance_str = f"出目 {kc['roll']} / 胜率 {kc['chance']}%" if kc['chance'] < 100 else "确定性契约"
         status_str = f"{Color.GREEN}顺遂{Color.RESET}" if kc['is_success'] else f"{Color.RED}受挫{Color.RESET}"
-        print(f"  {idx}. [{kc['year']}年 · {kc['age']}岁] {kc['title']} ({chance_str} ➔ {status_str})")
+        print(f"  {idx}. [{format_year_short(kc['year'])} · {kc['age']}岁] {kc['title']} ({chance_str} ➔ {status_str})")
         print(f"     决策: {Color.YELLOW}{kc['choice_text']}{Color.RESET}")
         print(f"     回响: {Color.GRAY}{kc['feedback']}{Color.RESET}")
         if kc.get("other_choice"):
-            print(f"     未竞: {Color.DIM}“{kc['other_choice']}” · 终是一别两宽，未曾相逢。{Color.RESET}")
+            print(f"     未竟之途: {Color.DIM}“{kc['other_choice']}” · 终是一别两宽，未曾相逢。{Color.RESET}")
 
     print(f"\n{Color.GOLD}{'='*68}{Color.RESET}")
     print(f"{Color.DIM}大浪淘沙，唯心自守。愿你在人间的每一程都无怨无悔。{Color.RESET}\n")

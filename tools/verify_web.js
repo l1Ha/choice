@@ -197,6 +197,42 @@ for (let i = 0; i < 300; i++) {
   for (let k = 1; k < tl.length; k++) if (tl[k] <= tl[k - 1]) throw new Error('timeline not monotonic');
 }
 R.monotonic = 'ok (' + 300 + ' timelines)';
+
+// 6) 年份格式化：公元前一律不得出现负号
+const yearCases = [-2070, -1580, -1046, -221, 0, 1, 960, 1911, 2150];
+R.yearFormat = yearCases.map(y => ({
+  y, full: formatYearOnly(y), short: formatYearShort(y),
+  negativeLeak: /-|-/.test(formatYearShort(y)) || formatYearOnly(y).trim().startsWith('-')
+}));
+R.yearFormat.forEach(o => {
+  if (o.negativeLeak) throw new Error('negative year leaked: ' + o.y + ' -> ' + o.short);
+  if (o.y < 0 && !o.full.includes('公元前')) throw new Error('missing 公元前 for ' + o.y);
+  if (o.y < 0 && !o.short.startsWith('前 ')) throw new Error('short form must use 前 for ' + o.y);
+});
+
+// 7) 历史备考不得越界或张冠李戴（每一年都应落在合理的历史邻近范围）
+let maxGap = 0, gapAt = 0, sorted = true;
+for (let i = 1; i < HISTORICAL_LANDMARKS.length; i++) {
+  if (HISTORICAL_LANDMARKS[i][0] <= HISTORICAL_LANDMARKS[i - 1][0]) sorted = false;
+}
+if (!sorted) throw new Error('landmarks not strictly ascending');
+for (let y = -2070; y <= 2150; y += 5) {
+  const d = HISTORICAL_LANDMARKS.reduce((m, l) => Math.min(m, Math.abs(l[0] - y)), Infinity);
+  if (d > maxGap) { maxGap = d; gapAt = y; }
+}
+if (maxGap > 200) throw new Error('landmark coverage too sparse, worst gap ' + maxGap + 'y at ' + gapAt);
+if (HISTORICAL_LANDMARKS[0][0] > -2000) throw new Error('landmarks must start at/before Xia');
+R.landmarks = { count: HISTORICAL_LANDMARKS.length, worstGapYears: maxGap, worstGapAt: gapAt,
+  first: HISTORICAL_LANDMARKS[0][0], last: HISTORICAL_LANDMARKS[HISTORICAL_LANDMARKS.length - 1][0] };
+
+// 8) 纪元区间必须覆盖公元前2070至公元2150且无间断
+const firstMin = CIVILIZATION_EPOCHS[0].minYear, lastMax = CIVILIZATION_EPOCHS[CIVILIZATION_EPOCHS.length - 1].maxYear;
+if (firstMin !== -2070) throw new Error('first epoch must start at -2070, got ' + firstMin);
+for (let i = 1; i < CIVILIZATION_EPOCHS.length; i++) {
+  if (CIVILIZATION_EPOCHS[i].minYear <= CIVILIZATION_EPOCHS[i - 1].maxYear) throw new Error('epoch overlap at ' + CIVILIZATION_EPOCHS[i].id);
+}
+if (lastMax < 2150) throw new Error('last epoch must reach 2150');
+R.epochSpan = { start: firstMin, end: lastMax, contiguous: true };
 return JSON.stringify(R, null, 1);
 })();`;
 
