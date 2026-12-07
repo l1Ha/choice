@@ -400,7 +400,7 @@ def build_py_pack():
     L.append("    regions, strata_list = get_origin_tables(epoch_id)")
     L.append("    region_name, region_desc, region_stat = random.choice(regions)")
     L.append("    strata_title, strata_desc, strata_stat, trait_name = random.choice(strata_list)")
-    L.append('    title = "%s · %s" % (region_name[:5], strata_title)')
+    L.append('    title = "%s · %s" % (region_name, strata_title)')
     L.append('    desc = "降生于【%s】。%s；家庭是【%s】，%s。" % (')
     L.append("        region_name, region_desc, strata_title, strata_desc)")
     L.append("    stat_mod = {}")

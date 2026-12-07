@@ -5608,7 +5608,7 @@ def generate_procedural_origin(epoch_id):
     regions, strata_list = get_origin_tables(epoch_id)
     region_name, region_desc, region_stat = random.choice(regions)
     strata_title, strata_desc, strata_stat, trait_name = random.choice(strata_list)
-    title = "%s · %s" % (region_name[:5], strata_title)
+    title = "%s · %s" % (region_name, strata_title)
     desc = "降生于【%s】。%s；家庭是【%s】，%s。" % (
         region_name, region_desc, strata_title, strata_desc)
     stat_mod = {}
