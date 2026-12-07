@@ -4,7 +4,7 @@
  * 静态资源走 stale-while-revalidate，离线可用且后台静默更新。
  * 旧版「缓存优先」会让已安装的 PWA 永久停留在旧 index.html，故废弃。
  */
-const CACHE_NAME = 'fushenglu-v15';
+const CACHE_NAME = 'fushenglu-v16';
 const ASSETS = [
   './',
   './index.html',
